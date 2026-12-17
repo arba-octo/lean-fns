@@ -98,7 +98,9 @@ The synchronous recipe runs once. Its draft uses revocable proxies, created lazi
 - The data model excludes cycles, repeated object references within a state, class instances, `Date`, `Map`, `Set`, functions, typed arrays, custom proxies, symbol keys, accessors and custom property descriptors. The input is not deeply validated in advance. Detected unsupported containers and operations throw, but untouched invalid branches may not be diagnosed.
 - The reserved field names `__proto__`, `constructor` and `prototype` are outside the state model. Reading these object fields, assigning/deleting them, descriptor changes, changing prototypes and freezing drafts are rejected. Arrays retain their inherited constructor for standard methods such as `filter`. Nested `produce` over a draft and foreign drafts are unsupported.
 
-`delete draft.items[index]` leaves a hole. Use `splice` to remove and shift elements. Missing intermediate branches must be initialized explicitly, for example `draft.user ??= { name: '', age: 0 }` when the input type has an optional user.
+`delete draft.items[index]` leaves a hole without changing the array's length. Use `draft.items.splice(index, 1)` to remove one item and shift the following items left.
+
+Missing intermediate branches must be initialized explicitly, for example `draft.user ??= { name: '', age: 0 }` when the input type has an optional user.
 
 The draft's `filter` method is the native `Array.prototype.filter`, operating on the draft through its proxy. Standard callback arguments, `thisArg`, sparse-array behavior and initial-length semantics are preserved. Objects from the input reach the callback as drafts.
 
